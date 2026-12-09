@@ -43,7 +43,7 @@ This exporter tries to use as less api requests as possible and offers caching f
 ## Metrics
 
 | Metric                                           | Description                                                       |
-|--------------------------------------------------|-------------------|-----------------------------------------------|
+|--------------------------------------------------|-------------------------------------------------------------------|
 | `tk_station_details`                             | Station details as labels (info metric)                           |
 | `tk_station_open`                                | Station open metric (1=open, 0=closed)                            |
 | `tk_station_price_euro`                          | Station product prices in EUR                                     |
