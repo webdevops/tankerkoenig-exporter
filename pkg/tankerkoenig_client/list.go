@@ -14,20 +14,20 @@ type (
 	}
 
 	ListResponseStation struct {
-		Id          string  `json:"id"`
-		Name        string  `json:"name"`
-		Brand       string  `json:"brand"`
-		Street      string  `json:"street"`
-		Place       string  `json:"place"`
-		Lat         float64 `json:"lat"`
-		Lng         float64 `json:"lng"`
-		Dist        float64 `json:"dist"`
-		Diesel      float64 `json:"diesel"`
-		E5          float64 `json:"e5"`
-		E10         float64 `json:"e10"`
-		IsOpen      bool    `json:"isOpen"`
-		HouseNumber string  `json:"houseNumber"`
-		PostCode    int     `json:"postCode"`
+		Id          string   `json:"id"`
+		Name        string   `json:"name"`
+		Brand       string   `json:"brand"`
+		Street      string   `json:"street"`
+		Place       string   `json:"place"`
+		Lat         float64  `json:"lat"`
+		Lng         float64  `json:"lng"`
+		Dist        float64  `json:"dist"`
+		Diesel      *float64 `json:"diesel"`
+		E5          *float64 `json:"e5"`
+		E10         *float64 `json:"e10"`
+		IsOpen      bool     `json:"isOpen"`
+		HouseNumber string   `json:"houseNumber"`
+		PostCode    int      `json:"postCode"`
 	}
 )
 

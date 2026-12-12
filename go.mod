@@ -8,7 +8,7 @@ require (
 	github.com/jessevdk/go-flags v1.6.1
 	github.com/mmcloughlin/geohash v0.10.0
 	github.com/prometheus/client_golang v1.25.0
-	github.com/webdevops/go-common v0.0.0-20261020182825-f0fa1af415d3
+	github.com/webdevops/go-common v0.0.0-20261212020720-b8e17b63364f
 	resty.dev/v3 v3.0.0-rc.4
 )
 

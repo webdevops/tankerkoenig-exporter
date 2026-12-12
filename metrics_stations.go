@@ -2,21 +2,32 @@ package main
 
 import (
 	"fmt"
+	"log/slog"
+	"time"
 
 	"github.com/mmcloughlin/geohash"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/webdevops/go-common/prometheus/collector"
 )
 
-type MetricsCollectorStations struct {
-	collector.Processor
+type (
+	MetricsCollectorStations struct {
+		collector.Processor
 
-	prometheus struct {
-		stationDetail *prometheus.GaugeVec
-		stationPrice  *prometheus.GaugeVec
-		stationOpen   *prometheus.GaugeVec
+		Locations []MetricsCollectorStationLocations
+
+		prometheus struct {
+			stationDetail *prometheus.GaugeVec
+			stationPrice  *prometheus.GaugeVec
+			stationOpen   *prometheus.GaugeVec
+		}
 	}
-}
+
+	MetricsCollectorStationLocations struct {
+		Latitude, Longitude string
+		Radius              float64
+	}
+)
 
 func (m *MetricsCollectorStations) Setup(collector *collector.Collector) {
 	m.Processor.Setup(collector)
@@ -26,7 +37,7 @@ func (m *MetricsCollectorStations) Setup(collector *collector.Collector) {
 			Name: "tk_station_details",
 			Help: "Station details info metric",
 		},
-		[]string{"id", "name", "zip", "address", "city", "lat", "lng", "geohash", "brand"},
+		[]string{"id", "name", "zip", "address", "city", "latitude", "longitude", "geohash", "brand"},
 	)
 	m.Collector.RegisterMetricList("stationDetail", m.prometheus.stationDetail, true)
 
@@ -57,28 +68,39 @@ func (m *MetricsCollectorStations) Collect(callback chan<- func()) {
 	stationPriceMetricList := m.Collector.GetMetricList("stationPrice")
 	stationOpenMetricList := m.Collector.GetMetricList("stationOpen")
 
-	response, err := TankerkoenigClient.List(Opts.Tankerkoenig.Latitude, Opts.Tankerkoenig.Longitude, Opts.Tankerkoenig.Radius)
-	if err != nil {
-		panic(err)
-	}
+	waitDuration := Opts.Tankerkoenig.WaitTime
 
-	for _, station := range response.Stations {
-		stationDetailMetricList.AddInfo(prometheus.Labels{
-			"id":      station.Id,
-			"name":    station.Name,
-			"address": fmt.Sprintf("%s %s", station.Street, station.HouseNumber),
-			"city":    station.Place,
-			"zip":     fmt.Sprintf("%d", station.PostCode),
-			"lat":     fmt.Sprintf("%f", station.Lat),
-			"lng":     fmt.Sprintf("%f", station.Lng),
-			"geohash": geohash.Encode(station.Lat, station.Lng),
-			"brand":   station.Brand,
-		})
+	for i, location := range m.Locations {
+		lastLocationInSlice := i < len(m.Locations)-1
+		response, err := TankerkoenigClient.List(location.Latitude, location.Longitude, location.Radius)
+		if err != nil {
+			panic(err)
+		}
 
-		stationPriceMetricList.Add(prometheus.Labels{"id": station.Id, "product": "diesel"}, station.Diesel)
-		stationPriceMetricList.Add(prometheus.Labels{"id": station.Id, "product": "e5"}, station.E5)
-		stationPriceMetricList.Add(prometheus.Labels{"id": station.Id, "product": "e10"}, station.E10)
+		for _, station := range response.Stations {
+			stationDetailMetricList.AddInfo(prometheus.Labels{
+				"id":        station.Id,
+				"name":      station.Name,
+				"address":   fmt.Sprintf("%s %s", station.Street, station.HouseNumber),
+				"city":      station.Place,
+				"zip":       fmt.Sprintf("%d", station.PostCode),
+				"latitude":  fmt.Sprintf("%f", station.Lat),
+				"longitude": fmt.Sprintf("%f", station.Lng),
+				"geohash":   geohash.Encode(station.Lat, station.Lng),
+				"brand":     station.Brand,
+			})
 
-		stationOpenMetricList.AddBool(prometheus.Labels{"id": station.Id}, station.IsOpen)
+			stationPriceMetricList.AddIfNotNilAndGreaterZero(prometheus.Labels{"id": station.Id, "product": "diesel"}, station.Diesel)
+			stationPriceMetricList.AddIfNotNilAndGreaterZero(prometheus.Labels{"id": station.Id, "product": "e5"}, station.E5)
+			stationPriceMetricList.AddIfNotNilAndGreaterZero(prometheus.Labels{"id": station.Id, "product": "e10"}, station.E10)
+
+			stationOpenMetricList.AddBool(prometheus.Labels{"id": station.Id}, station.IsOpen)
+		}
+
+		// wait (except last item)
+		if lastLocationInSlice && waitDuration.Seconds() > 0 {
+			m.Logger().Debug("waiting for next location", slog.String("duration", waitDuration.String()))
+			time.Sleep(waitDuration)
+		}
 	}
 }

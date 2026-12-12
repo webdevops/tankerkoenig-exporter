@@ -20,9 +20,9 @@ type (
 		Tankerkoenig struct {
 			ApiKey string `long:"tankerkoenig.apikey"   env:"TANKERKOENIG_APIKEY"   description:"Tankerkoenig API key" json:"-"`
 
-			Latitude  string  `long:"tankerkoenig.lat"   env:"TANKERKOENIG_LAT"   description:"Tankerkoenig latitute"`
-			Longitude string  `long:"tankerkoenig.lng"   env:"TANKERKOENIG_LNG"   description:"Tankerkoenig longitude"`
-			Radius    float64 `long:"tankerkoenig.rad"   env:"TANKERKOENIG_RAD"   description:"Tankerkoenig radius" default:"10"`
+			Locations []string      `long:"tankerkoenig.location"    env:"TANKERKOENIG_LOCATION"  env-delim:" "  description:"Tankerkoenig location (lat,long, lat,long@radius, geohash or geohash@radius) (env var delimiter is space)"`
+			Radius    float64       `long:"tankerkoenig.radius"      env:"TANKERKOENIG_RADIUS"                   description:"Tankerkoenig default radius (if not set on location)" default:"10"`
+			WaitTime  time.Duration `long:"tankerkoenig.wait"        env:"TANKERKOENIG_WAIT"                     description:"Tankerkoenig wait time after every fetch"   default:"30s"`
 		}
 
 		// general options

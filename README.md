@@ -19,9 +19,10 @@ Application Options:
       --log.color=[|auto|yes|no]                   Enable color for logs [$LOG_COLOR]
       --log.time                                   Show log time [$LOG_TIME]
       --tankerkoenig.apikey=                       Tankerkoenig API key [$TANKERKOENIG_APIKEY]
-      --tankerkoenig.lat=                          Tankerkoenig latitute [$TANKERKOENIG_LAT]
-      --tankerkoenig.lng=                          Tankerkoenig longitude [$TANKERKOENIG_LNG]
-      --tankerkoenig.rad=                          Tankerkoenig radius (default: 10) [$TANKERKOENIG_RAD]
+      --tankerkoenig.location=                     Tankerkoenig location (lat,long, lat,long@radius, geohash or geohash@radius) (env var
+                                                   delimiter is space) [$TANKERKOENIG_LOCATION]
+      --tankerkoenig.radius=                       Tankerkoenig default radius (if not set on location) (default: 10) [$TANKERKOENIG_RADIUS]
+      --tankerkoenig.wait=                         Tankerkoenig wait time after every fetch (default: 15s) [$TANKERKOENIG_WAIT]
       --server.bind=                               Server address (default: :8080) [$SERVER_BIND]
       --server.timeout.read=                       Server read timeout (default: 5s) [$SERVER_TIMEOUT_READ]
       --server.timeout.write=                      Server write timeout (default: 10s) [$SERVER_TIMEOUT_WRITE]
@@ -32,11 +33,24 @@ Application Options:
 
 Help Options:
   -h, --help                                       Show this help message
-
 ```
 
-Request [API Key from Tankerkoenig](https://onboarding.tankerkoenig.de/), set lat, lng, radius and the exporter will do the rest.
-Keep the scrape as long as possible, Tankerkoenig has a very strict rate limit.
+Request [API Key from Tankerkoenig](https://onboarding.tankerkoenig.de/), set at last one location and the exporter will do the rest.
+
+Locations can be specified in following formats:
+
+| Format                        | Example                                 |
+|-------------------------------|-----------------------------------------|
+| `latitude,longitude`          | `50.111,8.684`  (using default radius)  |
+| `latitude,longitude@radius`   | `50.111,8.684@15`                       |
+| `geohash`                     | `u0yjjd`        (using default radius)  |
+| `geohash@radius`              | `u0yjjd@15`                             |
+
+The exporter uses reasonable scrape and wait times to hopefully avoid Tankerkoenig's rate limits.
+
+> [!CAUTION]
+> Tankerkoenig has a very strict rate limit, Tankerkoenig will punish you by blocking your IP address in their firewall
+> which results in "connection timeouts".
 
 This exporter tries to use as less api requests as possible and offers caching for restarts.
 
