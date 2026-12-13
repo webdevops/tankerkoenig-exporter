@@ -28,3 +28,7 @@ func (c *Client) Init() {
 	c.resty = resty.New()
 	c.resty.SetBaseURL(TankerkoenigAPIEndpoint)
 }
+
+func (c *Client) SetUserAgent(userAgent string) {
+	c.resty.SetHeader("User-Agent", userAgent)
+}

@@ -21,6 +21,8 @@ import (
 
 const (
 	author = "webdevops.io"
+
+	UserAgent = "tankerkoenig-exporter/"
 )
 
 var (
@@ -125,6 +127,7 @@ func initArgparser() {
 // Init and build Tankerkoenig client
 func initTankerkoenig() {
 	TankerkoenigClient = tankerkoenig_client.NewClient(logger, Opts.Tankerkoenig.ApiKey)
+	TankerkoenigClient.SetUserAgent(UserAgent + gitTag)
 }
 
 func initMetricCollector() {
